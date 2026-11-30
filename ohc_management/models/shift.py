@@ -41,14 +41,19 @@ class ShiftType(models.Model):
 
 class EmployeeShift(models.Model):
     _inherit = 'hr.shift' 
-
-    @api.constrains('time_from', 'time_too')
+    
+    @api.constrains('time_from', 'time_too', 'shift_type_id')
     def _check_shift_time(self):
         for record in self:
-            if record.time_from and record.time_too:
+            # Night shifts cross midnight, so time_too < time_from is valid
+            if record.shift_type_id and record.shift_type_id.name \
+                    and record.shift_type_id.name.strip().lower() == 'night':
+                continue
+
+            if record.time_from is not False and record.time_too is not False:
                 if record.time_too <= record.time_from:
                     raise ValidationError(
-                        "Time Too cannot be less than or equal to Time From."
+                        "Time To cannot be less than or equal to Time From."
                     )
 
 

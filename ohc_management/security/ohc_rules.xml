@@ -118,23 +118,18 @@
 </record>
 
 <record id="rule_project_ohc_access_global" model="ir.rule">
-
     <field name="name">Project: OHC Wise Restriction</field>
+    <field name="model_id" ref="project.model_project_project"/>
 
-    <field name="model_id"
-           ref="project.model_project_project"/>
-
-    <!-- Global rule - no groups field -->
-
+    <!-- Global rule (no groups field), bypassed by the group below -->
     <field name="domain_force">
-        [('ohc_id', 'in', user.get_user_ohc_ids())]
+        [(1, '=', 1)] if user.has_group('ohc_management.group_project_all_ohc_access') else [('ohc_id', 'in', user.get_user_ohc_ids())]
     </field>
 
     <field name="perm_read" eval="1"/>
     <field name="perm_write" eval="0"/>
     <field name="perm_create" eval="0"/>
     <field name="perm_unlink" eval="0"/>
-
 </record>
 
 <record id="rule_equipment_usage_access_global" model="ir.rule">
