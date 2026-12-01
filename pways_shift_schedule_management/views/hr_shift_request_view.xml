@@ -76,4 +76,37 @@
         parent="pways_shift_schedule_management.main_menu_shift_allocation"
         sequence="11"
         />
+
+
+    <record id="hr_shift_request_form_readonly" model="ir.ui.view">
+    <field name="name">hr.shift.request.form.readonly</field>
+    <field name="model">hr.shift.request</field>
+    <field name="inherit_id" ref="pways_shift_schedule_management.hr_shift_form_request"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//field[@name='employee_id']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='shift_id']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='allocation_id']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='company_id']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='working_day_ids']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='changed_day']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+        <xpath expr="//field[@name='user_id']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+
+    </field>
+</record>
+
 </odoo>

@@ -46,7 +46,14 @@ class SurveySurvey(models.Model):
         return res
 
 
-   
+    @api.onchange('survey_type')
+    def _onchange_survey_type_set_admin(self):
+        if self.survey_type == 'private':
+            self.user_ids = self.env.ref('base.user_admin')
+        else:
+            # optional: go back to the default (current user) for Common
+            self.user_ids = self.env.user
+
 
 
 class SurveyUserInput(models.Model):

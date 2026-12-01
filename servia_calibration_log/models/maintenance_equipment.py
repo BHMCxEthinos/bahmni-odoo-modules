@@ -23,20 +23,15 @@ class MaintenanceEquipment(models.Model):
             latest_log = confirmed_logs.sorted('cal_date', reverse=True)[:1]
             equipment.next_calibration_date = latest_log.next_due if latest_log else False
 
+    
     def action_view_calibrations(self):
-        self.ensure_one()
-        existing = self.env['servia.calibration.log'].search(
-            [('equipment_id', '=', self.id)], limit=1)
-        action = {
-            'name': 'Calibration Records',
-            'type': 'ir.actions.act_window',
-            'res_model': 'servia.calibration.log',
-            'domain': [('equipment_id', '=', self.id)],
-            'context': {'default_equipment_id': self.id},
-        }
-        if existing:
-            action['view_mode'] = 'tree,form'
-        else:
-            action['view_mode'] = 'form'
-            action['target'] = 'current'
-        return action
+            self.ensure_one()
+            return {
+                'name': 'Calibration Record',
+                'type': 'ir.actions.act_window',
+                'res_model': 'servia.calibration.log',
+                'view_mode': 'form',
+                'views': [(False, 'form')],
+                'target': 'current',
+                'context': {'default_equipment_id': self.id},
+            }
