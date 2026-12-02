@@ -27,6 +27,87 @@
                 ]</attribute>
             </field>
 
+            <!-- #229 hide Driver and driver-related fields on the vehicle form -->
+            <field name="driver_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <xpath expr="//field[@name='next_assignation_date']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='plan_to_change_car']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='plan_to_change_bike']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+        </field>
+    </record>
+
+    <!-- #229 hide Driver columns in the vehicle list -->
+    <record id="view_fleet_vehicle_tree_hide_driver_ohc" model="ir.ui.view">
+        <field name="name">fleet.vehicle.tree.hide.driver.ohc</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_tree"/>
+        <field name="arch" type="xml">
+            <field name="driver_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="future_driver_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <!-- Driver (Employee) columns added by hr_fleet -->
+            <field name="driver_employee_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+            <field name="future_driver_employee_id" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </field>
+        </field>
+    </record>
+
+    <!-- #229 hide Driver / Future Driver lines on the vehicle cards -->
+    <record id="view_fleet_vehicle_kanban_hide_driver_ohc" model="ir.ui.view">
+        <field name="name">fleet.vehicle.kanban.hide.driver.ohc</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//t[@t-if='record.driver_id.raw_value']" position="attributes">
+                <attribute name="t-if">False</attribute>
+            </xpath>
+            <xpath expr="//t[@t-if='record.future_driver_id.raw_value']" position="attributes">
+                <attribute name="t-if">False</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- #229 hide vehicle Driver in the odometer / ambulance log list; #230 show trip Driver Name -->
+    <record id="view_fleet_odometer_tree_driver_name_ohc" model="ir.ui.view">
+        <field name="name">fleet.vehicle.odometer.tree.driver.name.ohc</field>
+        <field name="model">fleet.vehicle.odometer</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_odometer_view_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='driver_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='driver_employee_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vehicle_id']" position="after">
+                <field name="ohc_driver_name" string="Driver Name"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- #229 hide vehicle Driver on the odometer cards -->
+    <record id="view_fleet_odometer_kanban_hide_driver_ohc" model="ir.ui.view">
+        <field name="name">fleet.vehicle.odometer.kanban.hide.driver.ohc</field>
+        <field name="model">fleet.vehicle.odometer</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_odometer_view_kanban"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='driver_id']/.." position="attributes">
+                <attribute name="t-if">False</attribute>
+            </xpath>
         </field>
     </record>
 </odoo>
