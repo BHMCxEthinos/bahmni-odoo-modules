@@ -105,6 +105,10 @@
         <xpath expr="//field[@name='user_id']" position="attributes">
             <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
         </xpath>
+        <xpath expr="//field[@name='week_off_ids']" position="attributes">
+            <attribute name="attrs">{'readonly': [('state', 'in', ('approved', 'cancel'))]}</attribute>
+        </xpath>
+
 
     </field>
 </record>
