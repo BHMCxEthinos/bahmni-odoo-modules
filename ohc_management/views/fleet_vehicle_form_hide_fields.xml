@@ -31,9 +31,6 @@
             <field name="driver_id" position="attributes">
                 <attribute name="invisible">1</attribute>
             </field>
-            <xpath expr="//field[@name='next_assignation_date']" position="attributes">
-                <attribute name="invisible">1</attribute>
-            </xpath>
             <xpath expr="//field[@name='plan_to_change_car']" position="attributes">
                 <attribute name="invisible">1</attribute>
             </xpath>
