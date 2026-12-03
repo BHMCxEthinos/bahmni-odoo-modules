@@ -7,6 +7,14 @@ _logger = logging.getLogger(__name__)
 class CrmLeadRenewal(models.Model):
     _inherit = 'crm.lead'
 
+    # Renewal fields. They were first created by hand in the database (Settings >
+    # Technical > Fields). Defining them here keeps the same columns and data, and
+    # makes sure every server has them before the renewal view below is loaded.
+    x_category = fields.Selection(
+        [('New', 'New'), ('Renewal', 'Renewal')], string='Category')
+    x_parent_lead_id = fields.Many2one('crm.lead', string='Parent Lead')
+    x_renewal_processed = fields.Boolean(string='Renewal Processed', copy=False)
+
     @api.model
     def cron_create_renewal_leads(self):
         """Called by the Scheduled Action. For won opportunities whose
