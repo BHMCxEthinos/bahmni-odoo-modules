@@ -114,7 +114,7 @@
                 <group string="Movement Details">
                     <field name="ohc_ambulance_movement"/>
                     <field name="ohc_movement_date"/>
-                    <field name="ohc_movement_time"/>
+                    <field name="ohc_movement_time" widget="float_time"/>
                     <field name="ohc_patient_name"
                            attrs="{'invisible': [('ohc_ambulance_movement', '=', 'without_patient')],
                                   'readonly': [('ohc_ambulance_movement', '=', 'without_patient')]}"/>
@@ -124,9 +124,9 @@
                     <field name="ohc_driver_name" string="Driver Name"/>
                 </group>
                 <group string="Trip Details">
-                    <field name="ohc_departure_time"/>
+                    <field name="ohc_departure_time" widget="float_time"/>
                     <field name="ohc_departure_start_km"/>
-                    <field name="ohc_arrival_time"/>
+                    <field name="ohc_arrival_time" widget="float_time"/>
                     <field name="ohc_arrival_end_km"/>
                     <field name="ohc_distance_travelled" readonly="1"/>
                 </group>
