@@ -803,4 +803,18 @@
         <field name="context">{}</field>
     </record>
 
+    <record id="view_helpdesk_ticket_form_not_required" model="ir.ui.view">
+    <field name="name">helpdesk.ticket.form.not.required</field>
+    <field name="model">helpdesk.ticket</field>
+    <field name="inherit_id" ref="support_helpdesk_ticket.view_helpdesk_ticket_form"/>
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='partner_id']" position="attributes">
+            <attribute name="required">0</attribute>
+        </xpath>
+        <xpath expr="//field[@name='channel_id']" position="attributes">
+            <attribute name="required">0</attribute>
+        </xpath>
+    </field>
+</record>
+
 </odoo>
