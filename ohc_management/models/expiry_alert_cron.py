@@ -12,8 +12,8 @@ class ExpiryAlertCron(models.AbstractModel):
         now = datetime.datetime.now()
         today_start = datetime.datetime.combine(datetime.date.today(), datetime.time.min)
         default_email = env['ir.config_parameter'].sudo().get_param(
-            'inventory_alert.recipient_email', 'salvikishori96@gmail.com'
-        )
+            'inventory_alert.recipient_email', ''
+        ) or env.company.email
 
         lots = env['stock.lot'].search([
             ('alert_date', '!=', False),
@@ -61,8 +61,10 @@ class ExpiryAlertCron(models.AbstractModel):
                             if nurse.work_email:
                                 recipient_emails.append(nurse.work_email)
 
-            if not recipient_emails:
+            if not recipient_emails and default_email:
                 recipient_emails = [default_email]
+            if not recipient_emails:
+                continue
 
             body = """
                 <p>Dear Team,</p>
