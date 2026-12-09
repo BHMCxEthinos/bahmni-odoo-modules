@@ -16,6 +16,7 @@
         'security/ir.model.access.csv',
         'data/cron.xml',
         'data/ohc_sequence.xml',
+        'data/crm_renewal_mail_template.xml',
         'views/ohc_alert_crons.xml',
         'views/ohc_views.xml',
         'views/hr_employee_views.xml',

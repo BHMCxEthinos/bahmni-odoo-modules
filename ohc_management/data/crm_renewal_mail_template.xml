@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Sent by the "CRM: Create Renewal Leads" scheduled action when a renewal
+         lead is created (90 days before the Contract End Date).
+         To: Salesperson. CC: Sales Team Leader. -->
+    <data noupdate="1">
+        <record id="mail_template_crm_renewal_reminder" model="mail.template">
+            <field name="name">CRM: Contract Renewal Reminder</field>
+            <field name="model_id" ref="crm.model_crm_lead"/>
+            <field name="subject">Contract Renewal Due: {{ object.partner_id.name or object.x_parent_lead_id.partner_id.name or '' }} - {{ object.x_parent_lead_id.name or object.name }}</field>
+            <field name="email_from">{{ (object.company_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.user_id.email or '' }}</field>
+            <field name="email_cc">{{ (object.team_id.user_id.email if object.team_id.user_id and object.team_id.user_id != object.user_id else '') or '' }}</field>
+            <field name="auto_delete" eval="False"/>
+            <field name="body_html" type="html">
+<div style="font-family: Arial, sans-serif; font-size: 14px;">
+    <p>Dear <t t-out="object.user_id.name or 'Team'"/>,</p>
+    <p>The contract below is due for renewal. A renewal lead has been created in the
+        <b>Renewal Follow-up</b> stage. Please follow up with the customer.</p>
+    <table style="border-collapse: collapse;" cellpadding="6">
+        <tr><td><b>Customer</b></td><td><t t-out="object.partner_id.name or ''"/></td></tr>
+        <tr><td><b>Opportunity</b></td><td><t t-out="object.x_parent_lead_id.name or ''"/></td></tr>
+        <tr><td><b>Contract Start Date</b></td><td><t t-out="object.x_parent_lead_id.contract_start_date or ''"/></td></tr>
+        <tr><td><b>Contract End Date</b></td><td><t t-out="object.x_parent_lead_id.contract_end_date or ''"/></td></tr>
+        <tr><td><b>Renewal Date</b></td><td><t t-out="object.x_parent_lead_id.renewal_date or ''"/></td></tr>
+        <tr><td><b>Expected Revenue</b></td><td><t t-out="object.x_parent_lead_id.expected_revenue or ''"/></td></tr>
+        <tr><td><b>Salesperson</b></td><td><t t-out="object.user_id.name or ''"/></td></tr>
+        <tr><td><b>Renewal Lead</b></td><td><t t-out="object.name or ''"/></td></tr>
+    </table>
+    <p>Regards,<br/><t t-out="object.company_id.name or ''"/></p>
+</div>
+            </field>
+        </record>
+    </data>
+</odoo>

@@ -56,3 +56,22 @@ class CrmLeadRenewal(models.Model):
             )
             lead.write({'x_renewal_processed': True})
             _logger.info("Renewal cron: lead %s -> renewal lead %s created", lead.id, new_lead.id)
+            new_lead._send_renewal_reminder_mail()
+
+    def _send_renewal_reminder_mail(self):
+        """Emails the renewal reminder to the Salesperson (CC: Sales Team Leader).
+        A missing email or a mail error never stops the renewal lead creation."""
+        template = self.env.ref(
+            'ohc_management.mail_template_crm_renewal_reminder', raise_if_not_found=False)
+        if not template:
+            _logger.warning("Renewal cron: mail template not found, reminder email skipped.")
+            return
+        for lead in self:
+            if not lead.user_id.email:
+                _logger.warning("Renewal cron: lead %s has no Salesperson email, reminder email skipped.", lead.id)
+                continue
+            try:
+                template.send_mail(lead.id, force_send=True)
+                _logger.info("Renewal cron: reminder email sent for renewal lead %s to %s", lead.id, lead.user_id.email)
+            except Exception:
+                _logger.exception("Renewal cron: reminder email failed for renewal lead %s", lead.id)
