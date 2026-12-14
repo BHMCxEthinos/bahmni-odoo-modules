@@ -80,3 +80,22 @@ class CrmLead(models.Model):
                     "A Lead with the name '%s' already exists. "
                     "Lead Name must be unique."
                 ) % rec.name)
+
+    def write(self, vals):
+        if vals.get('stage_id'):
+            new_stage = self.env['crm.stage'].browse(vals['stage_id'])
+            for lead in self:
+                old_stage = lead.stage_id
+                if (
+                    lead.ohc_id
+                    and old_stage
+                    and (new_stage.sequence, new_stage.id) < (old_stage.sequence, old_stage.id)
+                ):
+                    raise UserError(_(
+                        "This opportunity is mapped to an OHC (%(ohc)s), so it cannot be moved "
+                        "back from '%(old)s' to '%(new)s'.",
+                        ohc=lead.ohc_id.display_name,
+                        old=old_stage.name,
+                        new=new_stage.name,
+                    ))
+        return super().write(vals)
