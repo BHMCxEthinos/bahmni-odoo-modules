@@ -7,6 +7,8 @@ _logger = logging.getLogger(__name__)
 from odoo import models, api
 import requests
 import logging
+import os 
+from odoo.exceptions import UserError
 
 _logger = logging.getLogger(__name__)
 
@@ -42,6 +44,11 @@ class OpenMRSApi(models.AbstractModel):
         payload = {
             "purge": False
         }
+        openmrs_user = os.getenv("OPENMRS_USERNAME")
+        openmrs_password = os.getenv("OPENMRS_PASSWORD")
+        
+        if not openmrs_user or not openmrs_password:
+            raise UserError("OpenMRS credentials are missing from the environment.")
 
         try:
 
@@ -55,7 +62,7 @@ class OpenMRSApi(models.AbstractModel):
             response = requests.delete(
                 url,
                 json=payload,
-                auth=HTTPBasicAuth("superman", "Admin123"),
+                auth=HTTPBasicAuth(openmrs_user,openmrs_password),
                 headers={
                     "Accept": "application/json",
                     "Content-Type": "application/json;charset=UTF-8",
@@ -64,6 +71,7 @@ class OpenMRSApi(models.AbstractModel):
                 timeout=60,
             )
 
+       
             if response.status_code in [200, 204]:
 
                 _logger.info(
