@@ -40,23 +40,45 @@ class CrmLeadRenewal(models.Model):
             return
 
         for lead in expiring:
-            new_lead = lead.copy({
-                'name': lead.name + ' (Renewal)',
-                'x_category': 'Renewal',
-                'x_parent_lead_id': lead.id,
-                'stage_id': renewal_stage.id,
-                'x_renewal_processed': False,
-                'renewal_date': False,
-            })
-            new_lead.activity_schedule(
-                'mail.mail_activity_data_todo',
-                summary='Follow up on renewal',
-                note='Auto-created renewal from %s' % lead.name,
-                user_id=new_lead.user_id.id or self.env.uid,
-            )
-            lead.write({'x_renewal_processed': True})
+            try:
+                # Savepoint: one bad lead must not roll back the others or block every later run.
+                with self.env.cr.savepoint():
+                    new_lead = lead.copy({
+                        'name': lead._renewal_lead_name(),
+                        'x_category': 'Renewal',
+                        'x_parent_lead_id': lead.id,
+                        'stage_id': renewal_stage.id,
+                        'x_renewal_processed': False,
+                        'renewal_date': False,
+                    })
+                    new_lead.activity_schedule(
+                        'mail.mail_activity_data_todo',
+                        summary='Follow up on renewal',
+                        note='Auto-created renewal from %s' % lead.name,
+                        user_id=new_lead.user_id.id or self.env.uid,
+                    )
+                    lead.write({'x_renewal_processed': True})
+            except Exception:
+                _logger.exception("Renewal cron: could not create renewal lead for lead %s", lead.id)
+                continue
             _logger.info("Renewal cron: lead %s -> renewal lead %s created", lead.id, new_lead.id)
             new_lead._send_renewal_reminder_mail()
+
+    def _renewal_lead_name(self):
+        """Lead names must be unique, so if '<name> (Renewal)' already exists
+        (e.g. from last year's renewal) add the renewal year, then a counter."""
+        self.ensure_one()
+        Lead = self.with_context(active_test=False)
+        name = '%s (Renewal)' % self.name
+        if not Lead.search_count([('name', '=ilike', name)]):
+            return name
+        year = (self.renewal_date or fields.Date.context_today(self)).year
+        name = '%s (Renewal %s)' % (self.name, year)
+        candidate, n = name, 2
+        while Lead.search_count([('name', '=ilike', candidate)]):
+            candidate = '%s (Renewal %s-%s)' % (self.name, year, n)
+            n += 1
+        return candidate
 
     def _send_renewal_reminder_mail(self):
         """Emails the renewal reminder to the Salesperson (CC: Sales Team Leader).
