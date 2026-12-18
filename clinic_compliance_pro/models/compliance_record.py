@@ -3,40 +3,40 @@ from datetime import date, timedelta
 
 class ComplianceRecord(models.Model):
     _name = 'clinic.compliance.record'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
     _description = 'Compliance Record'
     _rec_name = 'record_name'
     _order = 'create_date desc'
-    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     record_name = fields.Char(
         string='Name',
         compute='_compute_record_name',
-        store=True)
+        store=True,tracking=True)
 
     # ondelete='set null'   OHC delete ???????? auto NULL ????
     clinic_id = fields.Many2one(
         'ohc.management',
         string='OHC',
         required=True,
-        ondelete='restrict')
+        ondelete='restrict',tracking=True)
 
     # ondelete='set null'   Compliance Master delete ???????? auto NULL ????
     master_id = fields.Many2one(
         'clinic.compliance.master',
         string='Compliance',
         required=True,
-        ondelete='restrict')
+        ondelete='restrict',tracking=True)
 
     status = fields.Selection([
         ('green', 'Valid'),
         ('orange', 'Expiring Soon'),
         ('red', 'Expired')
-    ], string='Status')
+    ], string='Status',tracking=True)
 
-    expiry_date = fields.Date(string='Expiry Date')
+    expiry_date = fields.Date(string='Expiry Date',tracking=True)
 
     actual_renewal_date = fields.Date(
-        string="Actual Renewal Date",
+        string="Actual Renewal Date",tracking=True
     )
 
     document_ids = fields.Many2many(
@@ -44,15 +44,15 @@ class ComplianceRecord(models.Model):
         'compliance_record_attachment_rel',
         'record_id',
         'attachment_id',
-        string='Documents')
+        string='Documents',tracking=True)
 
     edit_unlocked = fields.Boolean(
     string='Edit Unlocked',
-    compute='_compute_edit_unlocked')
+    compute='_compute_edit_unlocked',tracking=True)
 
-    pending_edit_reason = fields.Text(string='Pending Edit Reason')
+    pending_edit_reason = fields.Text(string='Pending Edit Reason',tracking=True)
 
-    last_edit_reason = fields.Text(string='Last Edit Reason', readonly=True)
+    last_edit_reason = fields.Text(string='Last Edit Reason', readonly=True,tracking=True)
 
     @api.depends('clinic_id', 'master_id')
     def _compute_record_name(self):
